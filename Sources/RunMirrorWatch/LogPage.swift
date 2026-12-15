@@ -2,7 +2,8 @@
 //  LogPage.swift
 //  RunMirrorKit
 //
-//  A rated set just ended: log it on the wrist. Reps, then technique,
+//  A rated set just ended: log it on the wrist. Reps (none for an
+//  isometric hold), then technique,
 //  effort and discomfort, each starting from the phone's guess, then where
 //  the next round goes — down a level, the same, or up — with the phone's
 //  suggestion picked. Log sends it; the phone takes it from there, exactly as
@@ -41,13 +42,20 @@ struct LogPage: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
                     .multilineTextAlignment(.center)
-                counter("Reps", value: $reps, range: 0...99)
+                if request.isHold {
+                    Label("Isometric hold", systemImage: "pause.circle")
+                        .font(.caption)
+                        .foregroundStyle(.tint)
+                } else {
+                    counter("Reps", value: $reps, range: 0...99)
+                }
                 counter("Technique", value: $rpt, range: 1...10)
                 counter("Effort", value: $rpe, range: 1...10)
                 counter("Discomfort", value: $rpd, range: 0...10)
                 decisions
                 Button {
-                    mirror.log(WatchSetLog(requestID: request.id, reps: reps, rpt: rpt, rpe: rpe, rpd: rpd,
+                    mirror.log(WatchSetLog(requestID: request.id, reps: request.isHold ? 1 : reps,
+                                           rpt: rpt, rpe: rpe, rpd: rpd,
                                            decision: decision))
                 } label: {
                     Label("Log", systemImage: "checkmark")
