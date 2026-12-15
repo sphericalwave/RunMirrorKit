@@ -227,4 +227,16 @@ final class WatchRunMessageTests: XCTestCase {
         XCTAssertNil(WatchRunMessage.command(in: message))
         XCTAssertNil(WatchRunMessage.setLog(in: WatchRunMessage.encode(.toggle)))
     }
+
+    /// An isometric hold survives the trip; a request without the flag
+    /// (an older phone) is a set of reps.
+    func testIsometricRequestRoundTrips() throws {
+        var hold = request
+        hold.isometric = true
+        var s = state(endsAt: nil, paused: 0)
+        s.log = hold
+        XCTAssertEqual(WatchRunMessage.state(in: WatchRunMessage.encode(s))?.log?.isHold, true)
+        let old = try JSONDecoder().decode(WatchSetLogRequest.self, from: JSONEncoder().encode(request))
+        XCTAssertFalse(old.isHold)
+    }
 }

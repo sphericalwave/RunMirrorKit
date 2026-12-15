@@ -213,9 +213,14 @@ public nonisolated struct WatchSetLogRequest: Codable, Equatable, Sendable {
     /// The exercise a step would go to; nil at the top or bottom of the ladder.
     public var progressTo: String?
     public var regressTo: String?
+    /// An isometric hold (groundwork's last round): held, not counted, so
+    /// the watch asks for no reps. Optional, so a request from a phone that
+    /// doesn't send it still decodes, as a set of reps.
+    public var isometric: Bool?
 
     public init(id: String, exercise: String, reps: Int, rpt: Int, rpe: Int, rpd: Int,
-                suggestion: WatchSetDecision, progressTo: String?, regressTo: String?) {
+                suggestion: WatchSetDecision, progressTo: String?, regressTo: String?,
+                isometric: Bool = false) {
         self.id = id
         self.exercise = exercise
         self.reps = reps
@@ -225,7 +230,11 @@ public nonisolated struct WatchSetLogRequest: Codable, Equatable, Sendable {
         self.suggestion = suggestion
         self.progressTo = progressTo
         self.regressTo = regressTo
+        self.isometric = isometric ? true : nil
     }
+
+    /// Held, not repped.
+    public var isHold: Bool { isometric == true }
 }
 
 /// A rated set logged on the watch.
